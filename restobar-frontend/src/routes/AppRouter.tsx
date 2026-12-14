@@ -13,6 +13,7 @@ import AdminDashboard from '../pages/admin/AdminDashboard';
 import AdminTablesQr from '../pages/admin/AdminTablesQr';
 import Login from '../pages/Login';
 import HomeSelector from '../pages/HomeSelector'; // <--- 1. Nuevo import
+import AdminInventory from '../pages/admin/AdminInventory';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -145,6 +146,11 @@ export const AppRouter = () => (
           </ProtectedRoute>
         }
         />
+
+      <Route
+        path="/admin/inventory"
+        element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminInventory /></ProtectedRoute>}
+      />
 
       {/* Redirección por defecto ante rutas desconocidas */}
       <Route path="*" element={<Navigate to="/" replace />} />

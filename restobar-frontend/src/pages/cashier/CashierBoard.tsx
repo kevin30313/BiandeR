@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
 import api from '../../api/axiosInstance';
+import inventoryApi from '../../api/inventoryApi';
 import { useSocketContext } from '../../context/SocketContext';
 
 type PaymentMethod = 'CASH' | 'POS_DEBIT' | 'POS_CREDIT' | 'TRANSFER' | 'MIXED' | '';
@@ -46,6 +47,8 @@ interface SaleDraft {
   paymentMethod: PaymentMethod;
   referenceNum: string;
 }
+
+interface InventoryAlert { id: number; name: string; quantity: number; unit: string }
 
 const methodLabels: Record<string, string> = {
   CASH: 'Efectivo',
@@ -93,6 +96,17 @@ export const CashierBoard: FC = () => {
   const [saleDrafts, setSaleDrafts] = useState<Record<string, SaleDraft>>({});
   const [savingSaleId, setSavingSaleId] = useState<string | null>(null);
   const [closing, setClosing] = useState(false);
+  const [inventoryAlerts, setInventoryAlerts] = useState<InventoryAlert[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const timeout = window.setTimeout(() => {
+      void inventoryApi.get<InventoryAlert[]>('/api/inventory/alerts', { timeout: 2500 })
+        .then(({ data }) => { if (active) setInventoryAlerts(data); })
+        .catch(() => { if (active) setInventoryAlerts(null); });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timeout); };
+  }, []);
 
   const loadTables = useCallback(async () => {
     const { data } = await api.get<ChargeableTable[]>('/cashier/tables');
@@ -298,6 +312,9 @@ export const CashierBoard: FC = () => {
       </header>
       {feedback && <p role="status" style={feedbackStyle}>{feedback}</p>}
       {error && <p role="alert" style={{ ...feedbackStyle, color: '#991b1b', background: '#fee2e2' }}>{error}</p>}
+      {inventoryAlerts && inventoryAlerts.length > 0 && <aside role="status" style={{ ...feedbackStyle, color: '#92400e', background: '#fef3c7', marginTop: 12 }}>
+        <strong>Stock crítico:</strong> {inventoryAlerts.map((item) => `${item.name} (${item.quantity} ${item.unit})`).join(' · ')}
+      </aside>}
 
       <nav aria-label="Secciones de caja" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '20px 0' }}>
         {tabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} style={{ ...tabStyle, background: activeTab === tab.id ? '#111827' : '#fff', color: activeTab === tab.id ? '#fff' : '#111827' }}>{tab.label}{tab.count !== undefined ? ` (${tab.count})` : ''}</button>)}

@@ -18,6 +18,9 @@ export const AdminDashboard = () => {
         <button onClick={() => navigate('/admin/qr')} style={buttonStyle('#b45309')}>
           ▦ Gestionar Mesas y códigos QR
         </button>
+        <button onClick={() => navigate('/admin/inventory')} style={buttonStyle('#7c3aed')}>
+          📦 Inventario y Reportes
+        </button>
       </section>
 
       <hr style={{ margin: '24px 0', border: 0, borderTop: '1px solid #ddd' }} />
